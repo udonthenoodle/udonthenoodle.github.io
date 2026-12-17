@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untitled Computer</title>
+<style>
+:root{
+  --blue:#082b78; --blue2:#2457a6; --silver:#c6c6c6; --light:#f4f4f4;
+  --dark:#555; --yellow:#e2ce55;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#171717;font-family:Tahoma,"MS Sans Serif",Arial,sans-serif;color:#111;overflow:hidden}
+#desktop{
+  height:100vh; min-height:520px; position:relative; overflow:hidden;
+  background:#292929;
+}
+.desktop-icons{position:absolute;top:13px;left:13px;display:grid;grid-template-columns:82px 82px;gap:17px 9px}
+.desktop-icon{width:78px;min-height:76px;color:#fff;text-align:center;font-size:12px;text-shadow:1px 1px #000;cursor:pointer;padding:3px;border:1px solid transparent}
+.desktop-icon:hover{background:rgba(30,70,130,.45);border:1px dotted #ddd}
+.glyph{height:42px;display:flex;align-items:center;justify-content:center;font-size:32px;filter:drop-shadow(1px 2px 1px #111);margin-bottom:3px}
+.desktop-icon span:last-child{display:block;line-height:15px}
+.taskbar{position:absolute;bottom:0;left:0;right:0;height:34px;background:#c6c6c6;border-top:2px solid #fff;box-shadow:0 -1px 0 #777;display:flex;align-items:center;padding:3px;gap:5px;z-index:20}
+.start{height:27px;padding:2px 9px 2px 5px;font-weight:bold;display:flex;align-items:center;gap:5px}
+.start b{font-size:16px;color:#174a9b}
+.task-button{height:25px;min-width:125px;text-align:left;padding:3px 9px}
+.clock{margin-left:auto;border:1px inset #eee;padding:4px 9px;font-size:12px}
+button{font-family:inherit;font-size:12px;cursor:pointer}
+.winbtn{background:#c6c6c6;border:2px outset #fff;border-right-color:#555;border-bottom-color:#555;padding:3px 9px}
+.winbtn:active{border-style:inset}
+.window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,calc(100vw - 24px));height:min(560px,calc(100vh - 75px));max-height:calc(100vh - 75px);background:#c6c6c6;border:2px solid #eee;border-right-color:#555;border-bottom-color:#555;box-shadow:2px 3px 9px #0008;z-index:10;display:flex;flex-direction:column}
+.titlebar{height:25px;background:linear-gradient(90deg,#061d62,#3975bd);color:#fff;font-weight:bold;font-size:13px;padding:3px 4px 3px 7px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.titlebar .controls{display:flex;gap:2px}
+.titlebar button{width:19px;height:18px;padding:0;line-height:13px;font-weight:bold;border:1px outset #fff;background:#c6c6c6;color:#111}
+.window-body{padding:10px;overflow:auto}
+.mail-head{display:flex;gap:4px;border-bottom:1px solid #888;padding-bottom:8px;margin-bottom:9px}
+.tab{padding:5px 12px;background:#c6c6c6;border:2px outset #eee}
+.tab.active{background:#eee;border-style:inset}
+.toolbar{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:12px}
+.mail-layout{display:grid;grid-template-columns:130px 1fr;min-height:245px;border:1px inset #fff;background:#eee}
+.folders{padding:8px;background:#c6c6c6;border-right:1px solid #888;font-size:12px}
+.folder-link{padding:5px;cursor:pointer}
+.folder-link.active{background:#082b78;color:white}
+.message-area{padding:9px;min-width:0}
+.message-list{width:100%;border-collapse:collapse;font-size:12px}
+.message-list th{text-align:left;background:#c6c6c6;border:1px solid #aaa;padding:5px}
+.message-list td{border-bottom:1px solid #ccc;padding:7px 5px;cursor:pointer;white-space:nowrap}
+.message-list tr:hover td{background:#dce7f8}
+.message-view{font-size:12px;background:#fff;border:1px inset #aaa;min-height:190px;padding:10px}
+.message-meta{line-height:1.8;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:10px}
+.message-content{min-height:100px}
+.status{border-top:1px solid #888;padding:5px 8px;font-size:11px;color:#333}
+#desktopView{display:none}
+#desktopView .window{display:none}
+#initialMail{display:flex}
+.small-window{width:min(680px,calc(100vw - 24px));min-height:360px}
+.file-list{background:#fff;border:1px inset #aaa;padding:8px;min-height:170px;font-size:13px}
+.file-row{padding:7px;cursor:pointer}
+.file-row:hover{background:#dce7f8}
+.locked{color:#333}
+#passwordPrompt{display:none;margin-top:12px;padding:10px;background:#ddd;border:1px inset #aaa}
+#passwordPrompt input{font-family:Tahoma;padding:5px;border:1px inset #777}
+#newFile{display:none}
+#newFileWindow{
+  display:none;position:fixed;inset:0;width:100vw;height:100vh;max-height:none;
+  min-height:0;left:0;top:0;transform:none;z-index:60;border-width:2px;
+}
+#newFileWindow .window-body{flex:1;display:flex;min-height:0;padding:0}
+#newFileWindow .file-list{
+  flex:1;min-height:0;border:0;background:#080808;color:#eee;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:18px;
+}
+#diaryReader{display:none;position:fixed;inset:0;z-index:50;background:#c6c6c6;border:2px solid #eee;border-right-color:#555;border-bottom-color:#555;flex-direction:column}
+#diaryReader .titlebar{height:30px}
+#diaryReader .window-body{flex:1;padding:22px;overflow:auto}
+#diaryReader .reader-paper{height:100%;min-height:240px;background:#fff;border:1px inset #aaa;padding:20px;font-size:14px}
+#diaryReader .reader-paper h2{font-size:16px;font-weight:normal;border-bottom:1px solid #ccc;padding-bottom:10px}
+#diaryReader .reader-password{margin-top:28px}
+#diaryReader input{padding:8px;font-size:16px;width:min(320px,70%)}
+#diaryReader .status{height:25px;flex-shrink:0}
+
+#startMenu{display:none;position:absolute;bottom:34px;left:3px;width:190px;background:#c6c6c6;border:2px outset white;z-index:30;box-shadow:2px 2px 5px #000}
+.menu-item{padding:9px 12px;font-size:13px;cursor:pointer}
+.menu-item:hover{background:#082b78;color:white}
+@media(max-width:520px){
+ .desktop-icons{grid-template-columns:72px 72px;gap:10px 3px}
+ .desktop-icon{width:70px}
+ .mail-layout{grid-template-columns:95px 1fr}
+ .message-list{font-size:10px}
+ .message-list td,.message-list th{padding:5px 2px}
+ .window{top:47%}
+}
+</style>
+</head>
+<body>
+<div id="desktop">
+!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untitled Computer</title>
+<style>
+:root{
+  --blue:#082b78; --blue2:#2457a6; --silver:#c6c6c6; --light:#f4f4f4;
+  --dark:#555; --yellow:#e2ce55;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#171717;font-family:Tahoma,"MS Sans Serif",Arial,sans-serif;color:#111;overflow:hidden}
+#desktop{
+  height:100vh; min-height:520px; position:relative; overflow:hidden;
+  background:#292929;
+}
+.desktop-icons{position:absolute;top:13px;left:13px;display:grid;grid-template-columns:82px 82px;gap:17px 9px}
+.desktop-icon{width:78px;min-height:76px;color:#fff;text-align:center;font-size:12px;text-shadow:1px 1px #000;cursor:pointer;padding:3px;border:1px solid transparent}
+.desktop-icon:hover{background:rgba(30,70,130,.45);border:1px dotted #ddd}
+.glyph{height:42px;display:flex;align-items:center;justify-content:center;font-size:32px;filter:drop-shadow(1px 2px 1px #111);margin-bottom:3px}
+.desktop-icon span:last-child{display:block;line-height:15px}
+.taskbar{position:absolute;bottom:0;left:0;right:0;height:34px;background:#c6c6c6;border-top:2px solid #fff;box-shadow:0 -1px 0 #777;display:flex;align-items:center;padding:3px;gap:5px;z-index:20}
+.start{height:27px;padding:2px 9px 2px 5px;font-weight:bold;display:flex;align-items:center;gap:5px}
+.start b{font-size:16px;color:#174a9b}
+.task-button{height:25px;min-width:125px;text-align:left;padding:3px 9px}
+.clock{margin-left:auto;border:1px inset #eee;padding:4px 9px;font-size:12px}
+button{font-family:inherit;font-size:12px;cursor:pointer}
+.winbtn{background:#c6c6c6;border:2px outset #fff;border-right-color:#555;border-bottom-color:#555;padding:3px 9px}
+.winbtn:active{border-style:inset}
+.window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(780px,calc(100vw - 24px));height:min(560px,calc(100vh - 75px));max-height:calc(100vh - 75px);background:#c6c6c6;border:2px solid #eee;border-right-color:#555;border-bottom-color:#555;box-shadow:2px 3px 9px #0008;z-index:10;display:flex;flex-direction:column}
+.titlebar{height:25px;background:linear-gradient(90deg,#061d62,#3975bd);color:#fff;font-weight:bold;font-size:13px;padding:3px 4px 3px 7px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.titlebar .controls{display:flex;gap:2px}
+.titlebar button{width:19px;height:18px;padding:0;line-height:13px;font-weight:bold;border:1px outset #fff;background:#c6c6c6;color:#111}
+.window-body{padding:10px;overflow:auto}
+.mail-head{display:flex;gap:4px;border-bottom:1px solid #888;padding-bottom:8px;margin-bottom:9px}
+.tab{padding:5px 12px;background:#c6c6c6;border:2px outset #eee}
+.tab.active{background:#eee;border-style:inset}
+.toolbar{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:12px}
+.mail-layout{display:grid;grid-template-columns:130px 1fr;min-height:245px;border:1px inset #fff;background:#eee}
+.folders{padding:8px;background:#c6c6c6;border-right:1px solid #888;font-size:12px}
+.folder-link{padding:5px;cursor:pointer}
+.folder-link.active{background:#082b78;color:white}
+.message-area{padding:9px;min-width:0}
+.message-list{width:100%;border-collapse:collapse;font-size:12px}
+.message-list th{text-align:left;background:#c6c6c6;border:1px solid #aaa;padding:5px}
+.message-list td{border-bottom:1px solid #ccc;padding:7px 5px;cursor:pointer;white-space:nowrap}
+.message-list tr:hover td{background:#dce7f8}
+.message-view{font-size:12px;background:#fff;border:1px inset #aaa;min-height:190px;padding:10px}
+.message-meta{line-height:1.8;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:10px}
+.message-content{min-height:100px}
+.status{border-top:1px solid #888;padding:5px 8px;font-size:11px;color:#333}
+#desktopView{display:none}
+#desktopView .window{display:none}
+#initialMail{display:flex}
+.small-window{width:min(680px,calc(100vw - 24px));min-height:360px}
+.file-list{background:#fff;border:1px inset #aaa;padding:8px;min-height:170px;font-size:13px}
+.file-row{padding:7px;cursor:pointer}
+.file-row:hover{background:#dce7f8}
+.locked{color:#333}
+#passwordPrompt{display:none;margin-top:12px;padding:10px;background:#ddd;border:1px inset #aaa}
+#passwordPrompt input{font-family:Tahoma;padding:5px;border:1px inset #777}
+#newFile{display:none}
+#newFileWindow{
+  display:none;position:fixed;inset:0;width:100vw;height:100vh;max-height:none;
+  min-height:0;left:0;top:0;transform:none;z-index:60;border-width:2px;
+}
+#newFileWindow .window-body{flex:1;display:flex;min-height:0;padding:0}
+#newFileWindow .file-list{
+  flex:1;min-height:0;border:0;background:#080808;color:#eee;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:18px;
+}
+#diaryReader{display:none;position:fixed;inset:0;z-index:50;background:#c6c6c6;border:2px solid #eee;border-right-color:#555;border-bottom-color:#555;flex-direction:column}
+#diaryReader .titlebar{height:30px}
+#diaryReader .window-body{flex:1;padding:22px;overflow:auto}
+#diaryReader .reader-paper{height:100%;min-height:240px;background:#fff;border:1px inset #aaa;padding:20px;font-size:14px}
+#diaryReader .reader-paper h2{font-size:16px;font-weight:normal;border-bottom:1px solid #ccc;padding-bottom:10px}
+#diaryReader .reader-password{margin-top:28px}
+#diaryReader input{padding:8px;font-size:16px;width:min(320px,70%)}
+#diaryReader .status{height:25px;flex-shrink:0}
+
+#startMenu{display:none;position:absolute;bottom:34px;left:3px;width:190px;background:#c6c6c6;border:2px outset white;z-index:30;box-shadow:2px 2px 5px #000}
+.menu-item{padding:9px 12px;font-size:13px;cursor:pointer}
+.menu-item:hover{background:#082b78;color:white}
+@media(max-width:520px){
+ .desktop-icons{grid-template-columns:72px 72px;gap:10px 3px}
+ .desktop-icon{width:70px}
+ .mail-layout{grid-template-columns:95px 1fr}
+ .message-list{font-size:10px}
+ .message-list td,.message-list th{padding:5px 2px}
+ .window{top:47%}
+}
+</style>
+</head>
+<body>
+<div id="desktop">
+
+  <div id="desktopView">
+    <div class="desktop-icons">
+      <div class="desktop-icon" onclick="openFolder('diary')"><div class="glyph">📁</div><span>日記</span></div>
+      <div class="desktop-icon" onclick="openFolder('album')"><div class="glyph">📁</div><span>相簿</span></div>
+      <div class="desktop-icon" onclick="openMail()"><div class="glyph">✉️</div><span>Mail</span></div>
+      <div class="desktop-icon" onclick="openComputer()"><div class="glyph">🖥️</div><span>My Computer</span></div>
+      <div class="desktop-icon" id="newFile" onclick="openNewFile()"><div class="glyph">📄</div><span>新檔案</span></div>
+    </div>
+  </div>
+
+  <div id="initialMail" class="window">
+    <div class="titlebar"><span>✉ Mail - Message</span><div class="controls"><button title="最小化">_</button><button title="最大化">□</button><button title="關閉" onclick="closeInitialMail()">×</button></div></div>
+    <div class="window-body">
+      <div class="toolbar"><button class="winbtn">收件匣</button><button class="winbtn">寄件匣</button><span style="margin-left:auto">1 封郵件</span></div>
+      <div class="message-view">
+        <div class="message-meta">
+          <div><b>寄件人：</b>Unknown</div>
+          <div><b>收件人：</b>（本機使用者）</div>
+          <div><b>主旨：</b></div>
+        </div>
+        <div class="message-content"></div>
+      </div>
+    </div>
+    <div class="status">1 個項目</div>
+  </div>
+
+  <div id="mailWindow" class="window" style="display:none">
+    <div class="titlebar"><span>✉ Mail</span><div class="controls"><button title="最小化" onclick="minimize('mailWindow')">_</button><button title="最大化">□</button><button title="關閉" onclick="hideWindow('mailWindow')">×</button></div></div>
+    <div class="window-body">
+      <div class="mail-head"><button class="tab active" id="inboxTab" onclick="showMailbox('inbox')">收件匣</button><button class="tab" id="sentTab" onclick="showMailbox('sent')">寄件匣</button></div>
+      <div class="mail-layout">
+        <div class="folders">
+          <div class="folder-link active" id="inboxSide" onclick="showMailbox('inbox')">📥 收件匣</div>
+          <div class="folder-link" id="sentSide" onclick="showMailbox('sent')">📤 寄件匣</div>
+        </div>
+        <div class="message-area" id="mailContent">
+          <div class="toolbar"><b>收件匣</b><span style="margin-left:auto">1 個項目</span></div>
+          <table class="message-list"><thead><tr><th>寄件人</th><th>主旨</th></tr></thead><tbody><tr onclick="openMessage('inbox',0)"><td>Unknown</td><td></td></tr></tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="status">準備就緒</div>
+  </div>
+
+  <div id="folderWindow" class="window small-window" style="display:none">
+    <div class="titlebar"><span id="folderTitle">資料夾</span><div class="controls"><button onclick="minimize('folderWindow')">_</button><button>□</button><button onclick="hideWindow('folderWindow')">×</button></div></div>
+    <div class="window-body"><div class="file-list" id="folderFiles"></div></div>
+    <div class="status">準備就緒</div>
+  </div>
+
+  <div id="computerWindow" class="window small-window" style="display:none">
+    <div class="titlebar"><span>My Computer</span><div class="controls"><button onclick="minimize('computerWindow')">_</button><button>□</button><button onclick="hideWindow('computerWindow')">×</button></div></div>
+    <div class="window-body"><div class="file-list">💾 (C:) Local Disk<br><br>📁 Program Files<br><br>📁 My Documents</div></div>
+  </div>
+
+  <div id="newFileWindow" class="window small-window" style="display:none">
+    <div class="titlebar"><span>新檔案</span><div class="controls"><button>_</button><button>□</button><button onclick="hideWindow('newFileWindow')">×</button></div></div>
+    <div class="window-body"><div class="file-list">檔案內容尚未設定。</div></div><div class="status">檔案檢視器</div>
+  </div>
+
+  <div id="diaryReader">
+    <div class="titlebar"><span>日記 - 最新檔案</span><div class="controls"><button title="關閉" onclick="closeDiaryReader()">×</button></div></div>
+    <div class="window-body">
+      <div class="reader-paper" id="diaryReaderContent">
+        <h2>最新日記（已鎖定）</h2>
+        <div class="reader-password">
+          <label for="fullscreenPassword">請輸入密碼：</label><br><br>
+          <input id="fullscreenPassword" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Password">
+          <button class="winbtn" onclick="unlockDiary()">確定</button>
+          <div id="fullscreenPasswordError" style="color:#a00;margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="status">日記檔案</div>
+  </div>
+
+  <div id="taskbar" class="taskbar" style="display:none">
+    <button class="winbtn start" onclick="toggleStart()"><b>⊞</b> 開始</button>
+    <button class="winbtn task-button" onclick="openMail()">✉ Mail</button>
+    <div class="clock" id="clock">--:--</div>
+  </div>
+  <div id="startMenu"><div class="menu-item" onclick="openMail();toggleStart()">✉ Mail</div><div class="menu-item" onclick="openComputer();toggleStart()">🖥 My Computer</div><div class="menu-item" onclick="toggleStart()">關閉選單</div></div>
+</div>
+<script>
+let currentMailbox='inbox';
+function closeInitialMail(){
+  document.getElementById('initialMail').style.display='none';
+  document.getElementById('desktopView').style.display='block';
+  document.getElementById('taskbar').style.display='flex';
+}
+function openMail(){showMailbox('inbox');showWindow('mailWindow')}
+function showMailbox(which){
+  currentMailbox=which;
+  document.getElementById('inboxTab').classList.toggle('active',which==='inbox');
+  document.getElementById('sentTab').classList.toggle('active',which==='sent');
+  document.getElementById('inboxSide').classList.toggle('active',which==='inbox');
+  document.getElementById('sentSide').classList.toggle('active',which==='sent');
+  let html='';
+  if(which==='inbox'){
+    html='<div class="toolbar"><b>收件匣</b><span style="margin-left:auto">1 個項目</span></div><table class="message-list"><thead><tr><th>寄件人</th><th>主旨</th></tr></thead><tbody><tr onclick="openMessage(\'inbox\',0)"><td>Unknown</td><td></td></tr></tbody></table>';
+  }else{
+    html='<div class="toolbar"><b>寄件匣</b><span style="margin-left:auto">4 個項目</span></div><table class="message-list"><thead><tr><th>收件人</th><th>主旨</th></tr></thead><tbody>';
+    for(let i=0;i<4;i++) html+='<tr onclick="openMessage(\'sent\','+i+')"><td>■■■■</td><td></td></tr>';
+    html+='</tbody></table>';
+  }
+  document.getElementById('mailContent').innerHTML=html;
+}
+function openMessage(box,index){
+  let back=box==='inbox'?'收件匣':'寄件匣';
+  let who=box==='inbox'?'Unknown':'■■■■';
+  document.getElementById('mailContent').innerHTML='<div class="toolbar"><button class="winbtn" onclick="showMailbox(\''+box+'\')">← 返回'+back+'</button></div><div class="message-view"><div class="message-meta"><div><b>'+(box==='inbox'?'寄件人':'收件人')+'：</b>'+who+'</div><div><b>主旨：</b></div></div><div class="message-content"></div></div>';
+}
+function openFolder(which){
+  document.getElementById('folderTitle').textContent=which==='diary'?'日記':'相簿';
+  if(which==='diary'){
+    document.getElementById('folderFiles').innerHTML='<div class="file-row">📄 日記 - 01</div><div class="file-row">📄 日記 - 02</div><div class="file-row locked" onclick="openDiaryReader()">🔒 最新日記（已鎖定）</div>';
+  }else{
+    document.getElementById('folderFiles').innerHTML='<div style="color:#666">資料夾目前是空的。</div>';
+  }
+  showWindow('folderWindow');
+}
+function openDiaryReader(){
+  document.getElementById('diaryReader').style.display='flex';
+  document.getElementById('fullscreenPassword').value='';
+  document.getElementById('fullscreenPasswordError').textContent='';
+}
+function unlockDiary(){
+  if(document.getElementById('fullscreenPassword').value.trim().toUpperCase()==='SFAWTDE'){
+    document.getElementById('diaryReaderContent').innerHTML='<h2>最新日記</h2><p>日記內容待補。</p><p style="color:#777">（目前先保留空白，之後再加入內容。）</p>';
+  }else{
+    document.getElementById('fullscreenPasswordError').textContent='密碼錯誤。';
+  }
+}
+function closeDiaryReader(){
+  document.getElementById('diaryReader').style.display='none';
+  if(document.getElementById('diaryReaderContent').innerText.includes('日記內容待補')){
+    document.getElementById('newFile').style.display='block';
+  }
+}
+function openNewFile(){showWindow('newFileWindow')}
+function openComputer(){showWindow('computerWindow')}
+function showWindow(id){document.getElementById(id).style.display='flex'}
+function hideWindow(id){document.getElementById(id).style.display='none'}
+function minimize(id){hideWindow(id)}
+function toggleStart(){let m=document.getElementById('startMenu');m.style.display=m.style.display==='block'?'none':'block'}
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:true})}
+updateClock();setInterval(updateClock,30000);
+</script>
+</body>
+</html>
